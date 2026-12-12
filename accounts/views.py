@@ -44,3 +44,22 @@ def lecturer_dashboard(request):
         raise PermissionDenied
 
     return render(request, 'accounts/lecturer_dashboard.html')
+@login_required
+def profile(request):
+    user = request.user
+
+    roles = user.groups.values_list('name', flat=True)
+
+    if user.is_superuser:
+        role = 'Admin'
+    elif roles:
+        role = ', '.join(roles)
+    else:
+        role = 'No role assigned'
+
+    context = {
+        'profile_user': user,
+        'role': role,
+    }
+
+    return render(request, 'accounts/profile.html', context)
